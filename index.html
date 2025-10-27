@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escala de Hora - 7º GBM - OIAPOQUE</title>
+    <style>
+        :root {
+            --vermelho-bombeiros: #D50000;
+            --amarelo-bombeiros: #FFC400;
+            --azul-bombeiros: #0D47A1;
+            --branco: #FFFFFF;
+            --preto: #212121;
+            --cinza-claro: #F5F5F5;
+            --verde-edicao: #2E7D32;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--cinza-claro);
+            color: var(--preto);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--vermelho-bombeiros), var(--azul-bombeiros));
+            color: var(--branco);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        
+        .edit-mode-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--verde-edicao);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            display: none;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        h1:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .date-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: inline-block;
+        }
+        
+        .date-display:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .current-time {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .sections-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sections-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background-color: var(--branco);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .section-title {
+            color: var(--vermelho-bombeiros);
+            border-bottom: 2px solid var(--amarelo-bombeiros);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .section-title:hover {
+            background-color: rgba(213, 0, 0, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--azul-bombeiros);
+            color: var(--branco);
+        }
+        
+        tr.active {
+            background-color: var(--amarelo-bombeiros);
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { background-color: var(--amarelo-bombeiros); }
+            50% { background-color: #ffdb6e; }
+            100% { background-color: var(--amarelo-bombeiros); }
+        }
+        
+        .alvorada {
+            background-color: var(--azul-bombeiros);
+            color: var(--branco); /* Alterado para branco conforme solicitado */
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .alvorada:hover {
+            background-color: #0b3d91;
+        }
+        
+        .observacoes {
+            background-color: var(--branco);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .observacoes-title {
+            color: var(--vermelho-bombeiros);
+            border-bottom: 2px solid var(--amarelo-bombeiros);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .observacoes-content {
+            min-height: 100px;
+            padding: 10px;
+            border: 1px dashed #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .observacoes-content:hover {
+            background-color: rgba(255, 196, 0, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: var(--preto);
+            font-size: 0.9rem;
+        }
+        
+        .commander {
+            background-color: var(--vermelho-bombeiros);
+            color: var(--branco);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .commander:hover {
+            background-color: #b71c1c;
+        }
+        
+        .control-panel {
+            background-color: var(--branco);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .btn {
+            background-color: var(--verde-edicao);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #1b5e20;
+        }
+        
+        .btn-danger {
+            background-color: var(--vermelho-bombeiros);
+        }
+        
+        .btn-danger:hover {
+            background-color: #b71c1c;
+        }
+        
+        .btn-help {
+            background-color: var(--azul-bombeiros);
+        }
+        
+        .btn-help:hover {
+            background-color: #0b3d91;
+        }
+        
+        .editable {
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 3px;
+            transition: background-color 0.3s;
+        }
+        
+        .editable:hover {
+            background-color: rgba(255, 196, 0, 0.2);
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+            gap: 10px;
+        }
+        
+        .empty-row {
+            background-color: #f8f8f8;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .add-row-btn {
+            background-color: var(--azul-bombeiros);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .delete-row-btn {
+            background-color: transparent;
+            color: var(--vermelho-bombeiros);
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0 5px;
+        }
+        
+        .help-panel {
+            background-color: var(--branco);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .help-panel h3 {
+            color: var(--vermelho-bombeiros);
+            margin-bottom: 15px;
+        }
+        
+        .help-item {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .help-item:before {
+            content: "•";
+            color: var(--azul-bombeiros);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .quick-btn {
+            background-color: var(--amarelo-bombeiros);
+            color: var(--preto);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="control-panel">
+            <button class="btn" id="toggleEditBtn">Modo Edição</button>
+            <button class="btn" id="saveBtn">Salvar Dados</button>
+            <button class="btn" id="loadBtn">Carregar Dados</button>
+            <button class="btn btn-danger" id="resetBtn">Restaurar Padrão</button>
+            <button class="btn btn-help" id="helpBtn">Ajuda</button>
+            
+            <div class="quick-actions edit-only" style="display: none;">
+                <button class="quick-btn" id="clearScheduleBtn">Limpar Escala</button>
+                <button class="quick-btn" id="clearAssignmentsBtn">Limpar Atribuições</button>
+                <button class="quick-btn" id="addMultipleRowsBtn">+5 Linhas</button>
+            </div>
+        </div>
+        
+        <header>
+            <div class="edit-mode-indicator" id="editModeIndicator">MODO EDIÇÃO ATIVO</div>
+            <h1 id="mainTitle" class="editable">7º GBM - OIAPOQUE</h1>
+            <div class="date-display editable" id="dateDisplay">Escala de Hora - Dia 26 para o dia 27 de outubro de 2025</div>
+            <div class="current-time" id="currentTime"></div>
+        </header>
+        
+        <div class="alvorada editable" id="alvoradaText">
+            ALVORADA 06:30 h - Não esquecer de fazer o check-list*
+        </div>
+        
+        <div class="sections-container">
+            <div class="section">
+                <h2 class="section-title editable" id="scheduleTitle">Escala de Hora</h2>
+                <table id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>Horário</th>
+                            <th>Militar</th>
+                            <th class="edit-only" style="display: none;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Os dados serão preenchidos pelo JavaScript -->
+                    </tbody>
+                </table>
+                <button class="add-row-btn edit-only" id="addScheduleRow" style="display: none;">+ Adicionar Linha</button>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title editable" id="assignmentsTitle">Atribuições</h2>
+                <table id="assignmentsTable">
+                    <thead>
+                        <tr>
+                            <th>Função / Viatura</th>
+                            <th>Responsável</th>
+                            <th class="edit-only" style="display: none;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Os dados serão preenchidos pelo JavaScript -->
+                    </tbody>
+                </table>
+                <button class="add-row-btn edit-only" id="addAssignmentRow" style="display: none;">+ Adicionar Linha</button>
+                
+                <div class="commander editable" id="commanderText">
+                    3º SGT ALVES - Comandante do Socorro
+                </div>
+            </div>
+        </div>
+        
+        <div class="observacoes">
+            <h3 class="observacoes-title editable" id="observacoesTitle">Observações</h3>
+            <div class="observacoes-content editable" id="observacoesContent">
+                <!-- Conteúdo das observações será preenchido aqui -->
+            </div>
+        </div>
+        
+        <div class="help-panel" id="helpPanel">
+            <h3>Como usar o editor:</h3>
+            <div class="help-item">Clique em "Modo Edição" para ativar a edição</div>
+            <div class="help-item">Clique em qualquer texto para editá-lo</div>
+            <div class="help-item">Clique nas células da tabela para editar horários e nomes</div>
+            <div class="help-item">Use os botões "+ Adicionar Linha" para adicionar novas linhas</div>
+            <div class="help-item">Use o "×" para remover linhas (apenas no modo edição)</div>
+            <div class="help-item">Clique em "Salvar Dados" para guardar as alterações</div>
+            <div class="help-item">Use "Carregar Dados" para recuperar informações salvas</div>
+            <div class="help-item">Formato de horário recomendado: HH:MMXHH:MM (ex: 08:00X12:00)</div>
+            
+            <h3>Dicas para facilitar:</h3>
+            <div class="help-item">Use os botões de ação rápida para tarefas comuns</div>
+            <div class="help-item">Salve frequentemente para não perder alterações</div>
+            <div class="help-item">Use a área de observações para notas importantes</div>
+        </div>
+        
+        <footer>
+            Sistema de Escala Automático - 7º GBM Oiapoque
+        </footer>
+    </div>
+
+    <!-- Modal para edição de texto -->
+    <div class="edit-modal" id="editModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Editar Texto</h3>
+            <textarea id="modalTextarea" rows="4"></textarea>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" id="modalCancel">Cancelar</button>
+                <button class="btn" id="modalSave">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados padrão da escala - 26/10/2025
+        const defaultData = {
+            mainTitle: "7º GBM - OIAPOQUE",
+            dateDisplay: "Escala de Hora - Dia 26 para o dia 27 de outubro de 2025",
+            alvoradaText: "ALVORADA 06:30 h - Não esquecer de fazer o check-list*",
+            scheduleTitle: "Escala de Hora",
+            assignmentsTitle: "Atribuições",
+            commanderText: "3º SGT ALVES - Comandante do Socorro",
+            observacoesTitle: "Observações",
+            observacoesContent: "",
+            scheduleData: [
+                { id: '01', time: '08:00X12:00-06:00X08:00', name: 'CB RENATO' },
+                { id: '02', time: '12:00X14:00 -00:00x01:00', name: 'SD QPCBM SD KEVIN' },
+                { id: '03', time: '14:00X16:00-01:00x02:00', name: 'SD QPCBM SD PAULO' },
+                { id: '04', time: '16:00X18:00 – 02:00x03:00', name: 'SD QPCBM HOLANDA' },
+                { id: '05', time: '18:00X20:00 -03:00x04:00', name: 'SD QPCBM SD SOUZA' },
+                { id: '06', time: '20:00X22:00 -04:00x05:00', name: 'SD QPCBM M JONES' },
+                { id: '07', time: '22:00X00:00 -05:00x06:00', name: 'SD QPCBM SD AQUINO' },
+                { id: '08', time: '', name: '' },
+                { id: '09', time: '', name: '' },
+                { id: '10', time: '', name: '' }
+            ],
+            assignmentsData: [
+                { vehicle: 'VTR USB 191( HEO)', responsible: 'A DEFINIR' },
+                { vehicle: 'VTR ABS 233', responsible: 'A DEFINIR' },
+                { vehicle: 'VTR AT 173', responsible: 'A DEFINIR' },
+                { vehicle: 'VTR ABT 128', responsible: 'A DEFINIR' },
+                { vehicle: 'COZINHA', responsible: 'A DEFINIR' },
+                { vehicle: 'ODÔMETROS/ PENTE FINO', responsible: 'A DEFINIR' },
+                { vehicle: 'BANHEIROS / ALOJAMENTO MASC.', responsible: 'A DEFINIR' }
+            ]
+        };
+
+        let appData = JSON.parse(JSON.stringify(defaultData));
+        let isEditMode = false;
+        let currentEditingElement = null;
+
+        // Função para alternar o modo de edição
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            
+            // Atualizar a interface
+            document.getElementById('editModeIndicator').style.display = isEditMode ? 'block' : 'none';
+            document.getElementById('toggleEditBtn').textContent = isEditMode ? 'Sair do Modo Edição' : 'Modo Edição';
+            
+            // Mostrar/ocultar elementos de edição
+            const editOnlyElements = document.querySelectorAll('.edit-only');
+            editOnlyElements.forEach(el => {
+                el.style.display = isEditMode ? 'block' : 'none';
+            });
+            
+            // Atualizar as tabelas
+            populateScheduleTable();
+            populateAssignmentsTable();
+        }
+
+        // Função para preencher a tabela de escala
+        function populateScheduleTable() {
+            const tableBody = document.querySelector('#scheduleTable tbody');
+            tableBody.innerHTML = '';
+            
+            appData.scheduleData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                
+                // Verificar se é uma linha vazia
+                if (!item.time && !item.name) {
+                    row.classList.add('empty-row');
+                    row.innerHTML = `
+                        <td>${item.id}</td>
+                        <td class="editable" data-index="${index}" data-field="time">-</td>
+                        <td class="editable" data-index="${index}" data-field="name">-</td>
+                        ${isEditMode ? `<td><button class="delete-row-btn" data-index="${index}" data-table="schedule">×</button></td>` : ''}
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <td>${item.id}</td>
+                        <td class="editable" data-index="${index}" data-field="time">${item.time}</td>
+                        <td class="editable" data-index="${index}" data-field="name">${item.name}</td>
+                        ${isEditMode ? `<td><button class="delete-row-btn" data-index="${index}" data-table="schedule">×</button></td>` : ''}
+                    `;
+                }
+                tableBody.appendChild(row);
+            });
+            
+            // Adicionar event listeners para células editáveis
+            if (isEditMode) {
+                document.querySelectorAll('#scheduleTable .editable').forEach(cell => {
+                    cell.addEventListener('click', handleCellClick);
+                });
+                
+                document.querySelectorAll('#scheduleTable .delete-row-btn').forEach(btn => {
+                    btn.addEventListener('click', handleDeleteRow);
+                });
+            }
+        }
+
+        // Função para preencher a tabela de atribuições
+        function populateAssignmentsTable() {
+            const tableBody = document.querySelector('#assignmentsTable tbody');
+            tableBody.innerHTML = '';
+            
+            appData.assignmentsData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="editable" data-index="${index}" data-field="vehicle">${item.vehicle}</td>
+                    <td class="editable" data-index="${index}" data-field="responsible">${item.responsible}</td>
+                    ${isEditMode ? `<td><button class="delete-row-btn" data-index="${index}" data-table="assignments">×</button></td>` : ''}
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Adicionar event listeners para células editáveis
+            if (isEditMode) {
+                document.querySelectorAll('#assignmentsTable .editable').forEach(cell => {
+                    cell.addEventListener('click', handleCellClick);
+                });
+                
+                document.querySelectorAll('#assignmentsTable .delete-row-btn').forEach(btn => {
+                    btn.addEventListener('click', handleDeleteRow);
+                });
+            }
+        }
+
+        // Função para lidar com clique em célula editável
+        function handleCellClick(event) {
+            if (!isEditMode) return;
+            
+            const cell = event.target;
+            const index = cell.getAttribute('data-index');
+            const field = cell.getAttribute('data-field');
+            const table = cell.closest('table').id === 'scheduleTable' ? 'schedule' : 'assignments';
+            
+            currentEditingElement = {
+                cell: cell,
+                index: parseInt(index),
+                field: field,
+                table: table
+            };
+            
+            // Abrir modal para edição
+            const modal = document.getElementById('editModal');
+            const textarea = document.getElementById('modalTextarea');
+            const currentValue = table === 'schedule' 
+                ? appData.scheduleData[index][field] 
+                : appData.assignmentsData[index][field];
+            
+            textarea.value = currentValue || '';
+            document.getElementById('modalTitle').textContent = `Editar ${field === 'time' ? 'Horário' : field === 'name' ? 'Nome' : field === 'vehicle' ? 'Viatura' : 'Responsável'}`;
+            modal.style.display = 'flex';
+            textarea.focus();
+        }
+
+        // Função para lidar com exclusão de linha
+        function handleDeleteRow(event) {
+            if (!isEditMode) return;
+            
+            const index = parseInt(event.target.getAttribute('data-index'));
+            const table = event.target.getAttribute('data-table');
+            
+            if (table === 'schedule') {
+                appData.scheduleData.splice(index, 1);
+                // Reindexar os IDs
+                appData.scheduleData.forEach((item, i) => {
+                    item.id = (i + 1).toString().padStart(2, '0');
+                });
+                populateScheduleTable();
+            } else {
+                appData.assignmentsData.splice(index, 1);
+                populateAssignmentsTable();
+            }
+        }
+
+        // Função para adicionar linha à tabela de escala
+        function addScheduleRow() {
+            const newId = (appData.scheduleData.length + 1).toString().padStart(2, '0');
+            appData.scheduleData.push({
+                id: newId,
+                time: '',
+                name: ''
+            });
+            populateScheduleTable();
+        }
+
+        // Função para adicionar múltiplas linhas à tabela de escala
+        function addMultipleScheduleRows() {
+            for (let i = 0; i < 5; i++) {
+                const newId = (appData.scheduleData.length + 1).toString().padStart(2, '0');
+                appData.scheduleData.push({
+                    id: newId,
+                    time: '',
+                    name: ''
+                });
+            }
+            populateScheduleTable();
+        }
+
+        // Função para adicionar linha à tabela de atribuições
+        function addAssignmentRow() {
+            appData.assignmentsData.push({
+                vehicle: 'NOVA VIATURA',
+                responsible: 'A DEFINIR'
+            });
+            populateAssignmentsTable();
+        }
+
+        // Função para limpar a tabela de escala
+        function clearScheduleTable() {
+            if (confirm('Tem certeza que deseja limpar toda a escala? Isso removerá todos os dados.')) {
+                appData.scheduleData = [];
+                populateScheduleTable();
+            }
+        }
+
+        // Função para limpar a tabela de atribuições
+        function clearAssignmentsTable() {
+            if (confirm('Tem certeza que deseja limpar todas as atribuições? Isso removerá todos os dados.')) {
+                appData.assignmentsData = [];
+                populateAssignmentsTable();
+            }
+        }
+
+        // Função para salvar dados no localStorage
+        function saveData() {
+            localStorage.setItem('bombeirosEscalaData', JSON.stringify(appData));
+            alert('Dados salvos com sucesso!');
+        }
+
+        // Função para carregar dados do localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('bombeirosEscalaData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+                updateUIFromData();
+                alert('Dados carregados com sucesso!');
+            } else {
+                alert('Nenhum dado salvo encontrado!');
+            }
+        }
+
+        // Função para restaurar dados padrão
+        function resetData() {
+            if (confirm('Tem certeza que deseja restaurar os dados padrão? Isso irá substituir todos os dados atuais.')) {
+                appData = JSON.parse(JSON.stringify(defaultData));
+                updateUIFromData();
+                alert('Dados restaurados com sucesso!');
+            }
+        }
+
+        // Função para mostrar/ocultar painel de ajuda
+        function toggleHelpPanel() {
+            const helpPanel = document.getElementById('helpPanel');
+            helpPanel.style.display = helpPanel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Função para atualizar a UI a partir dos dados
+        function updateUIFromData() {
+            document.getElementById('mainTitle').textContent = appData.mainTitle;
+            document.getElementById('dateDisplay').textContent = appData.dateDisplay;
+            document.getElementById('alvoradaText').textContent = appData.alvoradaText;
+            document.getElementById('scheduleTitle').textContent = appData.scheduleTitle;
+            document.getElementById('assignmentsTitle').textContent = appData.assignmentsTitle;
+            document.getElementById('commanderText').textContent = appData.commanderText;
+            document.getElementById('observacoesTitle').textContent = appData.observacoesTitle;
+            document.getElementById('observacoesContent').textContent = appData.observacoesContent;
+            
+            populateScheduleTable();
+            populateAssignmentsTable();
+        }
+
+        // Função para atualizar o horário atual
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('pt-BR');
+            document.getElementById('currentTime').textContent = `Horário atual: ${timeString}`;
+        }
+
+        // Função para verificar qual militar está de serviço
+        function checkCurrentDuty() {
+            if (!isEditMode) {
+                const now = new Date();
+                const currentHour = now.getHours();
+                const currentMinute = now.getMinutes();
+                const currentTimeInMinutes = currentHour * 60 + currentMinute;
+                
+                // Remover a classe 'active' de todas as linhas
+                document.querySelectorAll('#scheduleTable tbody tr').forEach(row => {
+                    row.classList.remove('active');
+                });
+                
+                // Verificar qual militar está no turno atual
+                appData.scheduleData.forEach((item, index) => {
+                    if (!item.time || !item.name) return; // Pular linhas vazias
+                    
+                    const timeSlots = parseTimeSlots(item.time);
+                    
+                    for (const slot of timeSlots) {
+                        if (isTimeInSlot(currentTimeInMinutes, slot)) {
+                            // Adicionar a classe 'active' à linha correspondente
+                            const rows = document.querySelectorAll('#scheduleTable tbody tr');
+                            if (rows[index]) {
+                                rows[index].classList.add('active');
+                            }
+                            break;
+                        }
+                    }
+                });
+            }
+        }
+
+        // Função para analisar os intervalos de tempo
+        function parseTimeSlots(timeString) {
+            const slots = [];
+            if (!timeString) return slots;
+            
+            // Normalizar a string de tempo - substituir caracteres especiais
+            const normalizedTimeString = timeString
+                .replace(/–/g, '-')
+                .replace(/x/g, 'X')
+                .replace(/\s+/g, ' ');
+            
+            const parts = normalizedTimeString.split(' - ');
+            
+            parts.forEach(part => {
+                const timePairs = part.split('-');
+                
+                timePairs.forEach(pair => {
+                    const [start, end] = pair.split('X');
+                    if (start && end) {
+                        const startTime = parseTimeToMinutes(start.trim());
+                        let endTime = parseTimeToMinutes(end.trim());
+                        
+                        // Se o horário terminar em 00:00, considerar como 24:00 (1440 minutos)
+                        if (endTime === 0) {
+                            endTime = 24 * 60;
+                        }
+                        
+                        // Para horários que passam da meia-noite
+                        if (endTime < startTime) {
+                            // Se o fim é menor que o início, significa que passa para o próximo dia
+                            // Criamos dois slots: do início até 24:00 e de 00:00 até o fim
+                            slots.push({ start: startTime, end: 24 * 60 });
+                            slots.push({ start: 0, end: endTime });
+                        } else {
+                            slots.push({ start: startTime, end: endTime });
+                        }
+                    }
+                });
+            });
+            
+            return slots;
+        }
+
+        // Função para converter horário em minutos
+        function parseTimeToMinutes(timeString) {
+            // Remover espaços em branco
+            const cleanTime = timeString.replace(/\s/g, '');
+            const [hours, minutes] = cleanTime.split(':').map(Number);
+            return hours * 60 + (minutes || 0);
+        }
+
+        // Função para verificar se o horário atual está dentro de um slot
+        function isTimeInSlot(currentTime, slot) {
+            return currentTime >= slot.start && currentTime < slot.end;
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carregar dados salvos ou usar padrão
+            const savedData = localStorage.getItem('bombeirosEscalaData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            }
+            
+            updateUIFromData();
+            updateCurrentTime();
+            checkCurrentDuty();
+            
+            // Configurar event listeners
+            document.getElementById('toggleEditBtn').addEventListener('click', toggleEditMode);
+            document.getElementById('saveBtn').addEventListener('click', saveData);
+            document.getElementById('loadBtn').addEventListener('click', loadData);
+            document.getElementById('resetBtn').addEventListener('click', resetData);
+            document.getElementById('helpBtn').addEventListener('click', toggleHelpPanel);
+            document.getElementById('addScheduleRow').addEventListener('click', addScheduleRow);
+            document.getElementById('addAssignmentRow').addEventListener('click', addAssignmentRow);
+            document.getElementById('addMultipleRowsBtn').addEventListener('click', addMultipleScheduleRows);
+            document.getElementById('clearScheduleBtn').addEventListener('click', clearScheduleTable);
+            document.getElementById('clearAssignmentsBtn').addEventListener('click', clearAssignmentsTable);
+            
+            // Configurar event listeners para elementos editáveis
+            document.querySelectorAll('.editable').forEach(el => {
+                if (!el.classList.contains('editable-cell')) {
+                    el.addEventListener('click', function() {
+                        if (!isEditMode) return;
+                        
+                        const elementId = this.id;
+                        currentEditingElement = {
+                            element: this,
+                            field: elementId
+                        };
+                        
+                        // Abrir modal para edição
+                        const modal = document.getElementById('editModal');
+                        const textarea = document.getElementById('modalTextarea');
+                        textarea.value = this.textContent;
+                        document.getElementById('modalTitle').textContent = `Editar ${elementId}`;
+                        modal.style.display = 'flex';
+                        textarea.focus();
+                    });
+                }
+            });
+            
+            // Configurar modal
+            document.getElementById('modalCancel').addEventListener('click', function() {
+                document.getElementById('editModal').style.display = 'none';
+                currentEditingElement = null;
+            });
+            
+            document.getElementById('modalSave').addEventListener('click', function() {
+                const newValue = document.getElementById('modalTextarea').value;
+                
+                if (currentEditingElement) {
+                    if (currentEditingElement.cell) {
+                        // É uma célula de tabela
+                        if (currentEditingElement.table === 'schedule') {
+                            appData.scheduleData[currentEditingElement.index][currentEditingElement.field] = newValue;
+                        } else {
+                            appData.assignmentsData[currentEditingElement.index][currentEditingElement.field] = newValue;
+                        }
+                        currentEditingElement.cell.textContent = newValue;
+                    } else {
+                        // É um elemento de texto
+                        currentEditingElement.element.textContent = newValue;
+                        appData[currentEditingElement.field] = newValue;
+                    }
+                }
+                
+                document.getElementById('editModal').style.display = 'none';
+                currentEditingElement = null;
+            });
+            
+            // Atualizar a cada minuto
+            setInterval(function() {
+                updateCurrentTime();
+                checkCurrentDuty();
+            }, 60000); // 60000 ms = 1 minuto
+        });
+    </script>
+</body>
+</html>
